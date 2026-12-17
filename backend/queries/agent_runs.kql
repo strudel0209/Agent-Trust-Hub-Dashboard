@@ -1,0 +1,20 @@
+// The 50 most recent runs of one agent. OperationId is the trace ID used to open a run.
+AppDependencies
+| where _ResourceId =~ '{insights_id}'
+| where tostring(Properties["microsoft.foundry.project.id"]) =~ '{project_id}'
+| where TimeGenerated > ago({lookback})
+| extend op = tostring(Properties["gen_ai.operation.name"]),
+         agentName = tostring(Properties["gen_ai.agent.name"]),
+         inputTokens = toint(Properties["gen_ai.usage.input_tokens"]),
+         outputTokens = toint(Properties["gen_ai.usage.output_tokens"])
+| where isnotempty(op)
+| summarize agents = make_set_if(agentName, isnotempty(agentName), 2),
+            started = min(TimeGenerated),
+            durationMs = maxif(DurationMs, op == "invoke_agent"),
+            toolCalls = countif(op == "execute_tool"),
+            tokens = sum(inputTokens) + sum(outputTokens),
+            failed = countif(Success == false) > 0
+            by OperationId
+| where array_length(agents) == 1 and tostring(agents[0]) == '{agent_name}'
+| extend agentName = tostring(agents[0])
+| top 50 by started desc

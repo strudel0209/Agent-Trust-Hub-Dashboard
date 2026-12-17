@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Genix Agent Trust Hub</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◆</span>
+      <div>
+        <h1>Genix Agent Trust Hub</h1>
+        <p id="scope" class="muted"></p>
+      </div>
+    </div>
+    <div class="right">
+      <select id="project" class="btn" aria-label="Foundry project" hidden></select>
+      <span id="demo-badge" class="badge info" hidden>Sample data</span>
+      <span id="user" class="muted"></span>
+      <button id="refresh" class="btn">Refresh data</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="agents">Agents</button>
+    <button class="tab" data-tab="monitoring">Monitoring</button>
+    <button class="tab" data-tab="evidence">Evidence</button>
+  </nav>
+
+  <main>
+    <p id="notice" role="status" hidden></p>
+    <section id="overview" class="panel active"></section>
+    <section id="agents" class="panel"></section>
+    <section id="monitoring" class="panel"></section>
+    <section id="evidence" class="panel"></section>
+  </main>
+
+  <aside id="drawer" class="drawer" hidden>
+    <div class="drawer-head">
+      <h2 id="drawer-title"></h2>
+      <button class="btn ghost" id="drawer-close" aria-label="Close">✕</button>
+    </div>
+    <div id="drawer-body"></div>
+  </aside>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box">
+      <div class="drawer-head">
+        <h2 id="modal-title"></h2>
+        <button class="btn ghost" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

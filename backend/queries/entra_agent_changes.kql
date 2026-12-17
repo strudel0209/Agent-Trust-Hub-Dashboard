@@ -1,0 +1,9 @@
+// Directory changes to one agent identity (sponsors, owners, permissions, attributes).
+AuditLogs
+| where TimeGenerated > ago({lookback})
+| mv-expand target = TargetResources
+| where tostring(target.id) == '{principal_id}'
+| project TimeGenerated, OperationName, Result,
+          initiatedBy = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+| order by TimeGenerated desc
+| take 50

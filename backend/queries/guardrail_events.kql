@@ -1,0 +1,12 @@
+// Requests stopped by guardrails (content filters, task adherence). Starter query: the exact
+// result codes and attribute names depend on the model API and tool; adjust after a test run.
+AppDependencies
+| where _ResourceId =~ '{insights_id}'
+| where tostring(Properties["microsoft.foundry.project.id"]) =~ '{project_id}'
+| where TimeGenerated > ago({lookback})
+| where tostring(Properties) has_any ("content_filter", "task_adherence", "ResponsibleAIPolicyViolation")
+| extend agentName = tostring(Properties["gen_ai.agent.name"]),
+         explanation = tostring(Properties["detailed_explanation"])
+| project TimeGenerated, OperationId, agentName, Name, ResultCode, explanation
+| order by TimeGenerated desc
+| take 100

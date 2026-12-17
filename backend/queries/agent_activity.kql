@@ -1,0 +1,27 @@
+// Per-agent usage over the lookback window, from GenAI spans that Foundry tracing (or the
+// OpenTelemetry distro) writes to Application Insights. Workspace-based tables: AppDependencies.
+// Attribute names follow the OpenTelemetry GenAI semantic conventions; check them against your data.
+AppDependencies
+| where _ResourceId =~ '{insights_id}'
+| where tostring(Properties["microsoft.foundry.project.id"]) =~ '{project_id}'
+| where TimeGenerated > ago({lookback})
+| extend op = tostring(Properties["gen_ai.operation.name"]),
+         agentName = tostring(Properties["gen_ai.agent.name"]),
+         model = tostring(Properties["gen_ai.request.model"]),
+         inputTokens = toint(Properties["gen_ai.usage.input_tokens"]),
+         outputTokens = toint(Properties["gen_ai.usage.output_tokens"])
+| where isnotempty(op)
+| summarize agents = make_set_if(agentName, isnotempty(agentName), 2),
+            models = make_set_if(model, isnotempty(model), 2),
+            inputTokens = sum(inputTokens), outputTokens = sum(outputTokens),
+            toolCalls = countif(op == "execute_tool"),
+            failedSpans = countif(Success == false),
+            started = min(TimeGenerated)
+            by OperationId
+| where array_length(agents) == 1
+| extend agentName = tostring(agents[0]), model = iff(array_length(models) == 1, tostring(models[0]), "")
+| summarize runs = count(), failedRuns = countif(failedSpans > 0), toolCalls = sum(toolCalls),
+            inputTokens = sum(inputTokens), outputTokens = sum(outputTokens),
+            models = make_set(model, 2), lastRun = max(started)
+            by agentName
+| extend model = iff(array_length(models) == 1, tostring(models[0]), "")

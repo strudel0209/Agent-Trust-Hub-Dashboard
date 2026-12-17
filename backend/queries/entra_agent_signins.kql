@@ -1,0 +1,8 @@
+// Token requests by one agent identity. Requires Entra sign-in logs exported to this workspace
+// (diagnostic settings). Agent sign-ins may carry extra agent columns; check the schema in your tenant.
+AADServicePrincipalSignInLogs
+| where TimeGenerated > ago({lookback})
+| where ServicePrincipalId == '{principal_id}'
+| summarize signIns = count(), failures = countif(ResultType != "0"),
+            resources = make_set(ResourceDisplayName, 20), lastSignIn = max(TimeGenerated)
+            by ServicePrincipalName

@@ -1,0 +1,28 @@
+// Every span of one run (trace), in order. Prompt, output and tool-argument columns are only
+// populated when content recording is on; the API hides them from users without TrustHub.ContentReader.
+let op = '{operation_id}';
+let spans = materialize(union
+  (AppRequests | where OperationId == op | extend ['kind'] = "request"),
+  (AppDependencies | where OperationId == op | extend ['kind'] = "span"),
+  (AppExceptions | where OperationId == op | extend ['kind'] = "exception", Name = ExceptionType, Success = false)
+| where _ResourceId =~ '{insights_id}' and TimeGenerated > ago({lookback})
+| extend projectId = tostring(Properties["microsoft.foundry.project.id"]));
+// Keep untagged child spans only for an operation attributed to exactly this project.
+let projects = toscalar(spans | summarize make_set_if(tolower(projectId), isnotempty(projectId), 2));
+let agents = toscalar(spans | extend agent = tostring(Properties["gen_ai.agent.name"])
+    | summarize make_set_if(agent, isnotempty(agent), 2));
+spans
+| where array_length(projects) == 1 and tostring(projects[0]) =~ '{project_id}'
+| where array_length(agents) == 1 and tostring(agents[0]) == '{agent_name}'
+| extend operation = tostring(Properties["gen_ai.operation.name"]),
+         tool = tostring(Properties["gen_ai.tool.name"]),
+         model = tostring(Properties["gen_ai.request.model"]),
+         inputTokens = toint(Properties["gen_ai.usage.input_tokens"]),
+         outputTokens = toint(Properties["gen_ai.usage.output_tokens"]),
+         input = tostring(Properties["gen_ai.input.messages"]),
+         output = tostring(Properties["gen_ai.output.messages"]),
+         toolArguments = tostring(Properties["gen_ai.tool.call.arguments"]),
+         explanation = coalesce(tostring(Properties["detailed_explanation"]), OuterMessage)
+| project TimeGenerated, ['kind'], Name, Id, ParentId, operation, tool, model, DurationMs, Success,
+          ResultCode, inputTokens, outputTokens, input, output, toolArguments, explanation
+| order by TimeGenerated asc

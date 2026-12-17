@@ -1,0 +1,45 @@
+{
+  "name": "Genix Agent Trust Hub (demo)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+
+  "features": {
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/azure/azure-dev/azd:latest": {}
+  },
+
+  "containerEnv": {
+    "PIP_INDEX_URL": "https://packagefeedproxy.microsoft.io/pypi/simple/",
+    "UV_INDEX_URL": "https://packagefeedproxy.microsoft.io/pypi/simple/",
+    "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+    "PYTHONPATH": "${containerWorkspaceFolder}/backend",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUNBUFFERED": "1"
+  },
+
+  "postCreateCommand": "python -m pip install --user --upgrade pip && python -m pip install --user -r backend/requirements.txt && if [ ! -f .env ]; then cp .env.example .env; fi",
+
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Trust Hub", "onAutoForward": "openBrowser" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.debugpy",
+        "ms-vscode.azurecli"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.testing.pytestEnabled": true,
+        "python.testing.cwd": "${workspaceFolder}/backend",
+        "python.testing.pytestArgs": ["tests"],
+        "files.exclude": { "**/__pycache__": true }
+      }
+    }
+  },
+
+  "remoteUser": "vscode"
+}
