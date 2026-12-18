@@ -1,4 +1,4 @@
-# Genix Agent Trust Hub – demo
+# Agent Trust Hub – demo
 
 A minimal control plane for Foundry agents: **who the agent is, who owns it, what it can reach, which guardrail protects it, whether it is approved, what it did and what it cost.**
 
